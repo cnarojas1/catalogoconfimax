@@ -1,26 +1,37 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Header } from "@/components/catalog/Header";
+import { Hero } from "@/components/catalog/Hero";
+import { CategoryFilter } from "@/components/catalog/CategoryFilter";
+import { ProductGrid } from "@/components/catalog/ProductGrid";
+import { Footer } from "@/components/catalog/Footer";
 
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "CONFIMAX — Catálogo Digital 2026" },
+      {
+        name: "description",
+        content:
+          "Catálogo digital CONFIMAX & SURTIMAX 2026. 65 páginas, 12+ marcas en confites, snacks, bebidas y galletas.",
+      },
+      { property: "og:title", content: "CONFIMAX — Catálogo Digital 2026" },
+      {
+        property: "og:description",
+        content: "Edición especial 2026 — confites, snacks, bebidas y galletas.",
+      },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. For sites with multiple pages (About, Services, Contact, etc.),
-// create separate route files (about.tsx, services.tsx, contact.tsx) — don't put all pages in this file.
-function PlaceholderIndex() {
+function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen bg-background text-foreground font-body">
+      <Header />
+      <Hero />
+      <CategoryFilter />
+      <ProductGrid />
+      <Footer />
     </div>
   );
-}
-
-function Index() {
-  return <PlaceholderIndex />;
 }
