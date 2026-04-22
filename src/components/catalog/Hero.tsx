@@ -1,109 +1,109 @@
 import { motion } from "framer-motion";
-import { ArrowRight, Star } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { ArrowRight, Sparkles, Package, Truck } from "lucide-react";
+import { useBrand } from "@/lib/brand-context";
+import { BRAND_CONFIG } from "@/lib/brand";
+import { brandsByDistributor, productsByDistributor } from "@/lib/data";
 
 export function Hero() {
-  return (
-    <section className="relative overflow-hidden border-b-2 border-foreground bg-background">
-      <div className="bg-grid absolute inset-0 opacity-60" />
+  const { brand, openSelector } = useBrand();
+  const cfg = BRAND_CONFIG[brand];
+  const productCount = productsByDistributor(brand).length;
+  const brandCount = brandsByDistributor(brand).length;
 
-      <div className="relative mx-auto grid max-w-[1400px] gap-8 px-5 py-12 lg:grid-cols-12 lg:gap-6 lg:px-8 lg:py-20">
-        {/* Left — title block */}
-        <div className="lg:col-span-8">
+  return (
+    <section className="relative overflow-hidden">
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            brand === "confimax"
+              ? "linear-gradient(135deg, #000000 0%, #1a0000 100%)"
+              : "linear-gradient(135deg, #003DA5 0%, #001F5C 100%)",
+        }}
+      />
+      <div
+        className="absolute inset-0 opacity-20"
+        style={{
+          backgroundImage:
+            brand === "confimax"
+              ? "radial-gradient(circle at 20% 50%, #CC0000 0%, transparent 50%)"
+              : "radial-gradient(circle at 80% 50%, #FFFFFF22 0%, transparent 50%)",
+        }}
+      />
+
+      <div className="relative mx-auto grid max-w-[1400px] gap-10 px-5 py-20 lg:grid-cols-2 lg:gap-8 lg:px-8 lg:py-28">
+        <div className="text-white">
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 border-brutal bg-secondary px-3 py-1 mb-6"
+            className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest backdrop-blur"
           >
-            <Star className="h-3.5 w-3.5 fill-foreground" strokeWidth={2.5} />
-            <span className="font-display text-xs font-bold uppercase tracking-widest">
-              Edición Especial · 2026
-            </span>
+            <Sparkles className="h-3 w-3" />
+            Cotización mayorista
           </motion.div>
 
           <motion.h1
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.05 }}
-            className="font-display text-[14vw] leading-[0.85] font-bold tracking-tighter sm:text-[88px] lg:text-[136px]"
+            transition={{ delay: 0.1 }}
+            className="mt-6 font-display text-5xl font-extrabold leading-[0.95] tracking-tighter md:text-7xl"
           >
-            CONFI<span className="text-primary">MAX</span>
+            Catálogo
             <br />
-            <span className="inline-flex items-center gap-3">
-              2026
-              <span className="inline-block h-[0.6em] w-[0.6em] translate-y-[0.05em] bg-foreground" />
-            </span>
+            <span style={{ color: brand === "confimax" ? cfg.primary : "#FFFFFF" }}>{cfg.name}</span>
           </motion.h1>
 
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="mt-6 max-w-xl font-body text-base text-muted-foreground lg:text-lg"
+            transition={{ delay: 0.2 }}
+            className="mt-6 max-w-lg text-base text-white/80 md:text-lg"
           >
-            Un catálogo digital que reúne lo mejor en confitería, snacks,
-            galletas y bebidas. 65 páginas. 12+ marcas. Una sola colección.
+            Explora {productCount}+ productos de {brandCount} marcas exclusivas. Arma tu cotización
+            y recíbela directo en WhatsApp.
           </motion.p>
 
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            className="mt-8 flex flex-wrap items-center gap-3"
+            transition={{ delay: 0.3 }}
+            className="mt-10 flex flex-wrap gap-3"
           >
-            <button className="group border-brutal-thick shadow-brutal hover:shadow-brutal-sm bg-primary text-primary-foreground px-5 py-3 font-display text-sm font-bold uppercase tracking-wider transition-all hover:translate-x-[3px] hover:translate-y-[3px] inline-flex items-center gap-2">
-              Explorar catálogo
+            <Link
+              to="/catalogo"
+              className="group inline-flex items-center gap-2 rounded-md bg-primary px-6 py-3 text-sm font-bold uppercase tracking-wider text-primary-foreground transition hover:bg-primary-dark"
+            >
+              Ver catálogo
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </button>
-            <button className="border-brutal shadow-brutal-sm bg-background text-foreground px-5 py-3 font-display text-sm font-bold uppercase tracking-wider transition-all hover:bg-secondary">
-              Descargar PDF
+            </Link>
+            <button
+              onClick={openSelector}
+              className="rounded-md border border-white/30 bg-white/5 px-6 py-3 text-sm font-bold uppercase tracking-wider text-white backdrop-blur transition hover:bg-white/15"
+            >
+              Cambiar distribuidor
             </button>
           </motion.div>
         </div>
 
-        {/* Right — stats stack */}
-        <div className="lg:col-span-4">
-          <div className="grid grid-cols-3 gap-3 lg:grid-cols-1">
-            {[
-              { n: "65", l: "Páginas", bg: "bg-foreground", fg: "text-background" },
-              { n: "12+", l: "Marcas", bg: "bg-secondary", fg: "text-foreground" },
-              { n: "04", l: "Categorías", bg: "bg-primary", fg: "text-primary-foreground" },
-            ].map((s, i) => (
-              <motion.div
-                key={s.l}
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.4, delay: 0.15 + i * 0.08 }}
-                className={`border-brutal-thick shadow-brutal ${s.bg} ${s.fg} p-4 lg:p-6 flex flex-col justify-between min-h-[110px] lg:min-h-[140px]`}
-              >
-                <span className="font-display text-[44px] lg:text-[72px] font-bold leading-none tracking-tighter">
-                  {s.n}
-                </span>
-                <span className="font-display text-xs font-bold uppercase tracking-widest mt-2">
-                  {s.l}
-                </span>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Marquee strip */}
-      <div className="border-t-2 border-foreground bg-foreground text-background overflow-hidden">
-        <div className="marquee flex whitespace-nowrap py-3">
-          {Array.from({ length: 2 }).map((_, dup) => (
-            <div key={dup} className="flex shrink-0 items-center gap-8 px-8 font-display text-sm font-bold uppercase tracking-widest">
-              {[
-                "Confites", "★", "Proteínas & Snacks", "★",
-                "Bebidas", "★", "Galletas", "★",
-                "Edición 2026", "★", "Hamelin", "★",
-                "Surtimax", "★", "Snacky", "★",
-              ].map((t, i) => (
-                <span key={`${dup}-${i}`} className={t === "★" ? "text-primary" : ""}>
-                  {t}
-                </span>
-              ))}
-            </div>
+        <div className="grid grid-cols-2 gap-4 self-end">
+          {[
+            { icon: Package, n: productCount, l: "Productos" },
+            { icon: Sparkles, n: brandCount, l: "Marcas propias" },
+            { icon: Truck, n: "B2B", l: "Mayorista" },
+            { icon: Package, n: "8", l: "Categorías" },
+          ].map((s, i) => (
+            <motion.div
+              key={s.l}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.15 + i * 0.08 }}
+              className="rounded-xl border border-white/15 bg-white/5 p-5 backdrop-blur"
+            >
+              <s.icon className="h-5 w-5 text-white/70" />
+              <p className="mt-3 font-display text-3xl font-extrabold text-white">{s.n}</p>
+              <p className="text-xs uppercase tracking-widest text-white/60">{s.l}</p>
+            </motion.div>
           ))}
         </div>
       </div>
