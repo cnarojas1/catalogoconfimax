@@ -29,14 +29,18 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
+      { title: "Confimax" },
+      { name: "description", content: "Confimax Catalog is a digital B2B platform showcasing products from Confimax and Surtimax." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { property: "og:title", content: "Confimax" },
+      { property: "og:description", content: "Confimax Catalog is a digital B2B platform showcasing products from Confimax and Surtimax." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:title", content: "Confimax" },
+      { name: "twitter:description", content: "Confimax Catalog is a digital B2B platform showcasing products from Confimax and Surtimax." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/9b775e32-f87f-4011-9192-c8988baa0260/id-preview-6fee5e38--eb368e38-92ae-4488-8230-1a88f243d480.lovable.app-1776879692388.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/9b775e32-f87f-4011-9192-c8988baa0260/id-preview-6fee5e38--eb368e38-92ae-4488-8230-1a88f243d480.lovable.app-1776879692388.png" },
     ],
     links: [
       {
