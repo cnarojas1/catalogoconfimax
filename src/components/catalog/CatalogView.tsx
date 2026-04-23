@@ -1,13 +1,37 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useBrand } from "@/lib/brand-context";
-import { brandsByDistributor, productsByDistributor } from "@/lib/data";
+import { brandsByDistributor } from "@/lib/data";
+import { dbToProduct, fetchProducts, type DbProduct } from "@/lib/products-api";
+import type { Product } from "@/lib/data";
 import { ProductCard } from "./ProductCard";
-import { X } from "lucide-react";
+import { Loader2, X } from "lucide-react";
 
 export function CatalogView({ initialBrandFilter }: { initialBrandFilter?: string }) {
   const { brand } = useBrand();
-  const products = productsByDistributor(brand);
   const brands = brandsByDistributor(brand);
+
+  const [dbProducts, setDbProducts] = useState<DbProduct[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    fetchProducts(brand)
+      .then((p) => {
+        if (!cancelled) {
+          setDbProducts(p.filter((x) => x.is_active));
+          setErr(null);
+        }
+      })
+      .catch((e) => !cancelled && setErr((e as Error).message))
+      .finally(() => !cancelled && setLoading(false));
+    return () => {
+      cancelled = true;
+    };
+  }, [brand]);
+
+  const products: Product[] = useMemo(() => dbProducts.map(dbToProduct), [dbProducts]);
   const categories = useMemo(
     () => Array.from(new Set(products.map((p) => p.category))).sort(),
     [products]
@@ -86,12 +110,22 @@ export function CatalogView({ initialBrandFilter }: { initialBrandFilter?: strin
             <div>
               <h2 className="font-display text-3xl font-extrabold tracking-tight">Productos</h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                {filtered.length} de {products.length} productos
+                {loading ? "Cargando…" : `${filtered.length} de ${products.length} productos`}
               </p>
             </div>
           </div>
 
-          {filtered.length === 0 ? (
+          {err && (
+            <div className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+              {err}
+            </div>
+          )}
+
+          {loading ? (
+            <div className="flex justify-center py-16">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            </div>
+          ) : filtered.length === 0 ? (
             <div className="rounded-lg border border-dashed border-border p-12 text-center text-muted-foreground">
               <p>No se encontraron productos con esos filtros.</p>
             </div>
