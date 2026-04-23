@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
-import { Plus, Pencil, Trash2, Search, Image as ImageIcon, Loader2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Plus, Pencil, Trash2, Search, Image as ImageIcon, Loader2, Upload } from "lucide-react";
 import { CATEGORIES } from "@/lib/data";
+import { supabase } from "@/integrations/supabase/client";
 import {
   createProduct,
   deleteProduct,
