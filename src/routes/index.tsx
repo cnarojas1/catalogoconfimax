@@ -51,12 +51,14 @@ function HomeContent() {
       .then((rows) => {
         if (cancelled) return;
         const active = rows.filter((r) => r.is_active);
-        const list = active.filter((r) => r.featured).slice(0, 12).map(dbToProduct);
+        const list = active.filter((r) => r.featured === true).slice(0, 12).map(dbToProduct);
+        console.log("[Home] featured found:", list.length, "of", active.length, "active for", brand);
         setFeatured(list);
         const cats = Array.from(new Set(active.map((r) => r.category))).sort();
         setAllCategories(cats);
       })
-      .catch(() => {
+      .catch((e) => {
+        console.error("[Home] fetchProducts failed:", e);
         if (cancelled) return;
         setFeatured([]);
         setAllCategories([]);
