@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useBrand } from "@/lib/brand-context";
 import { BRAND_CONFIG } from "@/lib/brand";
 import { useCartStore } from "@/lib/cart-store";
+import logoConfimax from "@/assets/logo-confimax.png";
 
 const NAV = [
   { label: "Inicio", to: "/" },
@@ -32,8 +33,16 @@ export function Header({ onCartClick }: { onCartClick: () => void }) {
   return (
     <header className="bg-nav text-nav sticky top-0 z-40 shadow-sm">
       <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-5 py-4 lg:px-8">
-        <Link to="/" className="font-display text-2xl font-extrabold tracking-tight">
-          {cfg.name}
+        <Link to="/" className="font-display text-2xl font-extrabold tracking-tight" aria-label={cfg.name}>
+          {brand === "confimax" ? (
+            <img
+              src={logoConfimax}
+              alt="CONFIMAX - Distribuidora Mayorista"
+              className="h-10 w-auto md:h-12"
+            />
+          ) : (
+            cfg.name
+          )}
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">
