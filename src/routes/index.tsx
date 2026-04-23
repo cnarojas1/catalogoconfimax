@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { ArrowRight, Repeat } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { Repeat } from "lucide-react";
 import { useEffect, useState } from "react";
 import { SiteLayout } from "@/components/catalog/SiteLayout";
 import { Hero } from "@/components/catalog/Hero";
