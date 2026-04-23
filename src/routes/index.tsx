@@ -1,10 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
+import { useEffect, useState } from "react";
 import { SiteLayout } from "@/components/catalog/SiteLayout";
 import { Hero } from "@/components/catalog/Hero";
 import { useBrand } from "@/lib/brand-context";
-import { brandsByDistributor, productsByDistributor } from "@/lib/data";
+import { brandsByDistributor } from "@/lib/data";
+import type { Product } from "@/lib/data";
+import { dbToProduct, fetchProducts } from "@/lib/products-api";
 import { ProductCard } from "@/components/catalog/ProductCard";
 
 export const Route = createFileRoute("/")({
@@ -33,8 +36,25 @@ function IndexPage() {
 
 function HomeContent() {
   const { brand } = useBrand();
-  const featured = productsByDistributor(brand).filter((p) => p.featured).slice(0, 8);
   const brands = brandsByDistributor(brand).slice(0, 6);
+  const [featured, setFeatured] = useState<Product[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchProducts(brand)
+      .then((rows) => {
+        if (cancelled) return;
+        const list = rows
+          .filter((r) => r.is_active && r.featured)
+          .slice(0, 8)
+          .map(dbToProduct);
+        setFeatured(list);
+      })
+      .catch(() => !cancelled && setFeatured([]));
+    return () => {
+      cancelled = true;
+    };
+  }, [brand]);
 
   return (
     <>
