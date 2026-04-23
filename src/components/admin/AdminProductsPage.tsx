@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
-import { Plus, Pencil, Trash2, Search, Image as ImageIcon, Loader2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Plus, Pencil, Trash2, Search, Image as ImageIcon, Loader2, Upload } from "lucide-react";
 import { CATEGORIES } from "@/lib/data";
+import { supabase } from "@/integrations/supabase/client";
 import {
   createProduct,
   deleteProduct,
@@ -213,6 +214,28 @@ function ProductForm({
   saving: boolean;
 }) {
   const set = <K extends keyof DbProduct>(k: K, v: DbProduct[K]) => onChange({ ...value, [k]: v });
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadErr, setUploadErr] = useState<string | null>(null);
+
+  const handleUpload = async (file: File) => {
+    setUploadErr(null);
+    setUploading(true);
+    try {
+      const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+      const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error: upErr } = await supabase.storage
+        .from("product-images")
+        .upload(path, file, { contentType: file.type, upsert: false });
+      if (upErr) throw upErr;
+      const { data } = supabase.storage.from("product-images").getPublicUrl(path);
+      set("image_url", data.publicUrl);
+    } catch (e) {
+      setUploadErr((e as Error).message);
+    } finally {
+      setUploading(false);
+    }
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onCancel}>
@@ -241,16 +264,55 @@ function ProductForm({
           <Field label="Emoji"><input className="inp" value={value.emoji ?? ""} onChange={(e) => set("emoji", e.target.value)} /></Field>
           <Field label="Stock"><input type="number" className="inp" value={value.stock ?? 0} onChange={(e) => set("stock", Number(e.target.value))} /></Field>
           <Field label="Precio referencial"><input type="number" step="0.01" className="inp" value={value.price ?? 0} onChange={(e) => set("price", Number(e.target.value))} /></Field>
-          <Field label="URL imagen" className="md:col-span-2">
-            <div className="flex gap-2">
-              <input className="inp flex-1" placeholder="https://..." value={value.image_url ?? ""} onChange={(e) => set("image_url", e.target.value)} />
+          <Field label="Imagen del producto" className="md:col-span-2">
+            <div className="flex items-start gap-3">
               {value.image_url ? (
-                <img src={value.image_url} alt="" className="h-10 w-10 rounded border border-border object-cover" />
+                <img src={value.image_url} alt="" className="h-20 w-20 rounded border border-border object-cover" />
               ) : (
-                <div className="flex h-10 w-10 items-center justify-center rounded border border-border bg-muted">
-                  <ImageIcon className="h-4 w-4 text-muted-foreground" />
+                <div className="flex h-20 w-20 items-center justify-center rounded border border-border bg-muted">
+                  <ImageIcon className="h-6 w-6 text-muted-foreground" />
                 </div>
               )}
+              <div className="flex-1 space-y-2">
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) handleUpload(f);
+                    e.target.value = "";
+                  }}
+                />
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => fileRef.current?.click()}
+                    disabled={uploading}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted px-3 py-2 text-xs font-bold uppercase tracking-wider hover:bg-muted/70 disabled:opacity-50"
+                  >
+                    {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+                    {uploading ? "Subiendo…" : "Subir imagen"}
+                  </button>
+                  {value.image_url && (
+                    <button
+                      type="button"
+                      onClick={() => set("image_url", "")}
+                      className="rounded-md border border-border px-3 py-2 text-xs font-semibold hover:bg-muted"
+                    >
+                      Quitar
+                    </button>
+                  )}
+                </div>
+                <input
+                  className="inp"
+                  placeholder="O pega una URL https://..."
+                  value={value.image_url ?? ""}
+                  onChange={(e) => set("image_url", e.target.value)}
+                />
+                {uploadErr && <p className="text-xs text-destructive">{uploadErr}</p>}
+              </div>
             </div>
           </Field>
           <Field label="Descripción" className="md:col-span-2">
