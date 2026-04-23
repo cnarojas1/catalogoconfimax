@@ -45,7 +45,7 @@ export function Header({ onCartClick }: { onCartClick: () => void }) {
             <img
               src={logoSurtimax}
               alt="SURTIMAX - Distribuidora Mayorista"
-              className="h-10 w-auto md:h-12"
+              className="h-10 w-auto md:h-12 object-contain"
             />
           )}
         </Link>
