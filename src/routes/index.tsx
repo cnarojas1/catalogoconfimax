@@ -1,14 +1,16 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { SiteLayout } from "@/components/catalog/SiteLayout";
 import { Hero } from "@/components/catalog/Hero";
 import { useBrand } from "@/lib/brand-context";
-import { brandsByDistributor } from "@/lib/data";
+import { BRAND_CONFIG } from "@/lib/brand";
+import { brandsByDistributor, CATEGORIES } from "@/lib/data";
 import type { Product } from "@/lib/data";
 import { dbToProduct, fetchProducts } from "@/lib/products-api";
 import { ProductCard } from "@/components/catalog/ProductCard";
+import { MobileProductCard } from "@/components/catalog/MobileProductCard";
 
 export const Route = createFileRoute("/")({
   head: () => ({
