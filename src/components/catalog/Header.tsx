@@ -6,6 +6,7 @@ import { useBrand } from "@/lib/brand-context";
 import { BRAND_CONFIG } from "@/lib/brand";
 import { useCartStore } from "@/lib/cart-store";
 import logoConfimax from "@/assets/logo-confimax.png";
+import logoSurtimax from "@/assets/logo-surtimax.png";
 
 const NAV = [
   { label: "Inicio", to: "/" },
@@ -41,7 +42,11 @@ export function Header({ onCartClick }: { onCartClick: () => void }) {
               className="h-10 w-auto md:h-12"
             />
           ) : (
-            cfg.name
+            <img
+              src={logoSurtimax}
+              alt="SURTIMAX - Distribuidora Mayorista"
+              className="h-10 w-auto md:h-12"
+            />
           )}
         </Link>
 
