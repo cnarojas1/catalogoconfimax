@@ -24,6 +24,8 @@ export interface DbProduct {
 }
 
 export function dbToProduct(p: DbProduct): Product {
+  const imageUrl = p.image_url?.trim() || undefined;
+
   return {
     id: p.id,
     name: p.name,
@@ -34,7 +36,7 @@ export function dbToProduct(p: DbProduct): Product {
     sku: p.sku,
     unit: p.unit,
     emoji: p.emoji,
-    image: p.image_url ?? undefined,
+    image: imageUrl,
     featured: p.featured,
     isNew: p.is_new,
   };
