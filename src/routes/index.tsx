@@ -51,8 +51,7 @@ function HomeContent() {
       .then((rows) => {
         if (cancelled) return;
         const active = rows.filter((r) => r.is_active);
-        const flagged = active.filter((r) => r.featured);
-        const list = (flagged.length >= 12 ? flagged : active).slice(0, 12).map(dbToProduct);
+        const list = active.filter((r) => r.featured).slice(0, 12).map(dbToProduct);
         setFeatured(list);
         const cats = Array.from(new Set(active.map((r) => r.category))).sort();
         setAllCategories(cats);
