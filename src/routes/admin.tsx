@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { LogOut, Package, ShoppingBag } from "lucide-react";
-import { AuthProvider, useAuth } from "@/lib/auth-context";
+import { useAuth } from "@/lib/auth-context";
 import { BrandProvider } from "@/lib/brand-context";
 import { AdminProductsPage } from "@/components/admin/AdminProductsPage";
 
@@ -9,9 +9,7 @@ export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [{ title: "Panel Admin" }] }),
   component: () => (
     <BrandProvider>
-      <AuthProvider>
-        <AdminGate />
-      </AuthProvider>
+      <AdminGate />
     </BrandProvider>
   ),
 });
