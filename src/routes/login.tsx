@@ -1,14 +1,15 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useAuth } from "@/lib/auth-context";
+import { AuthProvider, useAuth } from "@/lib/auth-context";
 import { BrandProvider } from "@/lib/brand-context";
 
 export const Route = createFileRoute("/login")({
   head: () => ({ meta: [{ title: "Iniciar sesión — Admin" }] }),
   component: () => (
-    <BrandProvider>
-      <LoginPage />
-    </BrandProvider>
+    <AuthProvider>
+      <BrandProvider>
+      </BrandProvider>
+    </AuthProvider>
   ),
 });
 
