@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { Plus, Minus, ShoppingCart } from "lucide-react";
 import { useBrand } from "@/lib/brand-context";
 import { useCartStore } from "@/lib/cart-store";
-import type { Product } from "@/lib/data";
+import { PRODUCT_IMAGES, type Product } from "@/lib/data";
 
 export function ProductCard({ product }: { product: Product }) {
   const { brand } = useBrand();
@@ -20,9 +20,24 @@ export function ProductCard({ product }: { product: Product }) {
       className="border-card-brand flex flex-col overflow-hidden rounded-xl border-2 bg-background shadow-sm transition-shadow hover:shadow-lg"
     >
       <div className="relative flex aspect-square items-center justify-center overflow-hidden bg-secondary">
-        <span className="text-7xl transition-transform duration-500 hover:scale-110">
-          {product.emoji}
-        </span>
+        {(() => {
+          const src = product.image ?? PRODUCT_IMAGES[product.sku] ?? PRODUCT_IMAGES[product.id];
+          return src ? (
+            <img
+              src={src}
+              alt={product.name}
+              loading="lazy"
+              className="h-full w-full object-contain p-3 transition-transform duration-500 hover:scale-105"
+              onError={(e) => {
+                (e.currentTarget as HTMLImageElement).style.display = "none";
+              }}
+            />
+          ) : (
+            <span className="text-7xl transition-transform duration-500 hover:scale-110">
+              {product.emoji}
+            </span>
+          );
+        })()}
         <div className="absolute left-2 top-2 flex flex-col gap-1">
           {product.isNew && (
             <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary-foreground">
