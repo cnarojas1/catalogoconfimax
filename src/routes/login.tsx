@@ -8,6 +8,7 @@ export const Route = createFileRoute("/login")({
   component: () => (
     <AuthProvider>
       <BrandProvider>
+        <LoginPage />
       </BrandProvider>
     </AuthProvider>
   ),
