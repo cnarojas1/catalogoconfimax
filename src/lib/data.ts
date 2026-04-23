@@ -20,9 +20,21 @@ export interface Product {
   sku: string;
   unit: string;
   emoji: string;
+  /** Optional image URL. If empty, the emoji is used as a fallback. */
+  image?: string;
   featured: boolean;
   isNew: boolean;
 }
+
+/**
+ * Override product images by SKU or by id.
+ * Add entries here to set a real image URL per product.
+ * Example:
+ *   "CNF-CON-0001": "https://cdn.example.com/hamelin-praline.jpg",
+ */
+export const PRODUCT_IMAGES: Record<string, string> = {
+  // "SKU-or-id": "https://...",
+};
 
 export const CATEGORIES = [
   "Alimentos",
