@@ -1,8 +1,9 @@
-import { createFileRoute, Outlet, Link, useNavigate, redirect } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { LogOut, Package, ShoppingBag, Tag } from "lucide-react";
+import { LogOut, Package, ShoppingBag } from "lucide-react";
 import { AuthProvider, useAuth } from "@/lib/auth-context";
 import { BrandProvider } from "@/lib/brand-context";
+import { AdminProductsPage } from "@/components/admin/AdminProductsPage";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [{ title: "Panel Admin" }] }),
@@ -39,7 +40,7 @@ function AdminGate() {
           <h1 className="font-display text-2xl font-extrabold">Acceso restringido</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Tu cuenta <strong>{user.email}</strong> no tiene rol de administrador.
-            Pide al equipo que te asigne el rol <code>admin</code>.
+            Pide al equipo asignarte el rol <code>admin</code>.
           </p>
           <div className="mt-5 flex justify-center gap-2">
             <Link to="/" className="rounded-md border border-border px-4 py-2 text-sm">Volver al sitio</Link>
@@ -52,11 +53,6 @@ function AdminGate() {
     );
   }
 
-  return <AdminLayout />;
-}
-
-function AdminLayout() {
-  const { user, signOut } = useAuth();
   return (
     <div className="min-h-screen bg-bg-alt">
       <header className="border-b border-border bg-background">
@@ -66,12 +62,16 @@ function AdminLayout() {
               ⚙️ Panel Admin
             </Link>
             <nav className="hidden items-center gap-1 md:flex">
-              <NavItem to="/admin" icon={<Package className="h-4 w-4" />} label="Productos" />
-              <NavItem to="/" icon={<ShoppingBag className="h-4 w-4" />} label="Ver catálogo" />
+              <Link to="/admin" className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground">
+                <Package className="h-4 w-4" /> Productos
+              </Link>
+              <Link to="/" className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground">
+                <ShoppingBag className="h-4 w-4" /> Ver catálogo
+              </Link>
             </nav>
           </div>
           <div className="flex items-center gap-3 text-sm">
-            <span className="hidden text-muted-foreground md:inline">{user?.email}</span>
+            <span className="hidden text-muted-foreground md:inline">{user.email}</span>
             <button
               onClick={signOut}
               className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-semibold hover:bg-muted"
@@ -83,23 +83,8 @@ function AdminLayout() {
       </header>
 
       <main className="mx-auto max-w-[1400px] px-5 py-8 lg:px-8">
-        <Outlet />
         <AdminProductsPage />
       </main>
     </div>
   );
 }
-
-function NavItem({ to, icon, label }: { to: string; icon: React.ReactNode; label: string }) {
-  return (
-    <Link
-      to={to as never}
-      className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground"
-    >
-      {icon}
-      {label}
-    </Link>
-  );
-}
-
-import { AdminProductsPage } from "@/components/admin/AdminProductsPage";
