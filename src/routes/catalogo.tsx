@@ -5,6 +5,7 @@ import { CatalogView } from "@/components/catalog/CatalogView";
 
 const searchSchema = z.object({
   marca: z.string().optional(),
+  categoria: z.string().optional(),
 });
 
 export const Route = createFileRoute("/catalogo")({
@@ -25,10 +26,10 @@ export const Route = createFileRoute("/catalogo")({
 });
 
 function CatalogPage() {
-  const { marca } = Route.useSearch();
+  const { marca, categoria } = Route.useSearch();
   return (
     <SiteLayout>
-      <CatalogView initialBrandFilter={marca} />
+      <CatalogView initialBrandFilter={marca} initialCategoryFilter={categoria} />
     </SiteLayout>
   );
 }
