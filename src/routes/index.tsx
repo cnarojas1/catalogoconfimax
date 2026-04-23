@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Repeat } from "lucide-react";
 import { useEffect, useState } from "react";
 import { SiteLayout } from "@/components/catalog/SiteLayout";
 import { Hero } from "@/components/catalog/Hero";
@@ -37,11 +37,12 @@ function IndexPage() {
 }
 
 function HomeContent() {
-  const { brand } = useBrand();
+  const { brand, openSelector } = useBrand();
   const cfg = BRAND_CONFIG[brand];
   const navigate = useNavigate();
   const brands = brandsByDistributor(brand).slice(0, 6);
   const [featured, setFeatured] = useState<Product[]>([]);
+  const [allCategories, setAllCategories] = useState<string[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -52,15 +53,21 @@ function HomeContent() {
         const flagged = active.filter((r) => r.featured);
         const list = (flagged.length >= 12 ? flagged : active).slice(0, 12).map(dbToProduct);
         setFeatured(list);
+        const cats = Array.from(new Set(active.map((r) => r.category))).sort();
+        setAllCategories(cats);
       })
-      .catch(() => !cancelled && setFeatured([]));
+      .catch(() => {
+        if (cancelled) return;
+        setFeatured([]);
+        setAllCategories([]);
+      });
     return () => {
       cancelled = true;
     };
   }, [brand]);
 
-  const quickCats = Array.from(new Set(featured.map((p) => p.category)));
-  const categoriesForQuick = quickCats.length > 0 ? quickCats : (CATEGORIES as readonly string[]);
+  const categoriesForQuick =
+    allCategories.length > 0 ? allCategories : (CATEGORIES as readonly string[]);
 
   return (
     <>
@@ -69,18 +76,28 @@ function HomeContent() {
         <section
           className="relative flex flex-col justify-center px-4"
           style={{
-            height: 140,
+            height: 160,
             background:
               brand === "confimax"
                 ? "linear-gradient(135deg, #000000 0%, #CC0000 100%)"
                 : `linear-gradient(135deg, ${cfg.primary} 0%, #001F5C 100%)`,
           }}
         >
+          <button
+            onClick={openSelector}
+            className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full border border-white/40 bg-white/10 px-3 py-1 font-semibold text-white backdrop-blur transition active:scale-95"
+            style={{ fontSize: 11 }}
+            aria-label="Cambiar catálogo"
+          >
+            <Repeat className="h-3 w-3" />
+            Cambiar catálogo
+          </button>
+
           <h1 className="font-bold text-white" style={{ fontSize: 20, lineHeight: 1.15 }}>
             Catálogo Mayorista 2026
           </h1>
           <p className="mt-1 text-white/85" style={{ fontSize: 12 }}>
-            Encuentra todo en un solo lugar
+            Encuentra todo en un solo lugar — {cfg.name}
           </p>
           <Link
             to="/catalogo"
@@ -113,6 +130,7 @@ function HomeContent() {
                 </span>
               </button>
             ))}
+
           </div>
         </section>
 
