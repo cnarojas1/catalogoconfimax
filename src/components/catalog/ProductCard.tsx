@@ -1,14 +1,15 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import { motion } from "framer-motion";
 import { Plus, Minus, ShoppingCart } from "lucide-react";
 import { useBrand } from "@/lib/brand-context";
 import { useCartStore } from "@/lib/cart-store";
 import { PRODUCT_IMAGES, type Product } from "@/lib/data";
 
-export function ProductCard({ product }: { product: Product }) {
+function ProductCardBase({ product }: { product: Product }) {
   const { brand } = useBrand();
   const add = useCartStore((s) => s.add);
   const [qty, setQty] = useState(1);
+  const src = product.image ?? PRODUCT_IMAGES[product.sku] ?? PRODUCT_IMAGES[product.id];
 
   return (
     <motion.article
@@ -17,42 +18,83 @@ export function ProductCard({ product }: { product: Product }) {
       viewport={{ once: true, margin: "-50px" }}
       whileHover={{ y: -3 }}
       transition={{ duration: 0.3 }}
-      className="border-card-brand flex flex-col overflow-hidden rounded-xl border-2 bg-background shadow-sm transition-shadow hover:shadow-lg"
+      className="border-card-brand relative flex flex-col overflow-hidden rounded-xl border-2 bg-background shadow-sm transition-shadow hover:shadow-lg"
     >
-      <div className="relative flex aspect-square items-center justify-center overflow-hidden bg-secondary">
-        {(() => {
-          const src = product.image ?? PRODUCT_IMAGES[product.sku] ?? PRODUCT_IMAGES[product.id];
-          return src ? (
-            <img
-              src={src}
-              alt={product.name}
-              loading="lazy"
-              className="h-full w-full object-contain p-3 transition-transform duration-500 hover:scale-105"
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).style.display = "none";
-              }}
-            />
-          ) : (
-            <span className="text-7xl transition-transform duration-500 hover:scale-110">
-              {product.emoji}
-            </span>
-          );
-        })()}
-        <div className="absolute left-2 top-2 flex flex-col gap-1">
+      <div
+        className="relative flex aspect-square items-center justify-center overflow-hidden"
+        style={{ background: "#F9FAFB" }}
+      >
+        {src ? (
+          <img
+            src={src}
+            alt={product.name}
+            loading="lazy"
+            className="h-full w-full object-contain p-2 transition-transform duration-500 hover:scale-105 md:p-3"
+            onError={(e) => {
+              (e.currentTarget as HTMLImageElement).style.display = "none";
+            }}
+          />
+        ) : (
+          <span className="text-5xl transition-transform duration-500 hover:scale-110 md:text-7xl">
+            {product.emoji}
+          </span>
+        )}
+
+        {/* Badges */}
+        <div className="absolute left-1.5 top-1.5 flex flex-col gap-1 md:left-2 md:top-2">
           {product.isNew && (
-            <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary-foreground">
+            <span
+              className="rounded-full bg-primary px-2 py-0.5 font-bold uppercase tracking-wider text-primary-foreground"
+              style={{ fontSize: 9 }}
+            >
               Nuevo
             </span>
           )}
           {product.featured && (
-            <span className="bg-tag text-tag rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+            <span
+              className="bg-tag text-tag rounded-full px-2 py-0.5 font-bold uppercase tracking-wider"
+              style={{ fontSize: 9 }}
+            >
               Destacado
             </span>
           )}
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col gap-2 p-4">
+      {/* Mobile body */}
+      <div className="flex flex-1 flex-col md:hidden" style={{ padding: 8, gap: 4 }}>
+        <p
+          className="truncate font-bold uppercase tracking-widest text-muted-foreground"
+          style={{ fontSize: 9 }}
+        >
+          {product.brand}
+        </p>
+        <h3
+          className="line-clamp-2 font-semibold leading-tight"
+          style={{ fontSize: 12 }}
+        >
+          {product.name}
+        </h3>
+        <p
+          className="line-clamp-1 text-gray-500"
+          style={{ fontSize: 10 }}
+        >
+          {product.unit}
+        </p>
+        <button
+          onClick={() => {
+            add(brand, product, qty);
+          }}
+          className="mt-1 inline-flex w-full items-center justify-center gap-1 rounded-md bg-primary font-bold uppercase tracking-wider text-primary-foreground transition hover:bg-primary-dark"
+          style={{ height: 32, fontSize: 11, borderRadius: 6 }}
+        >
+          <ShoppingCart className="h-3 w-3" />
+          Agregar
+        </button>
+      </div>
+
+      {/* Desktop body — unchanged */}
+      <div className="hidden flex-1 flex-col gap-2 p-4 md:flex">
         <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
           {product.brand}
         </p>
@@ -102,3 +144,5 @@ export function ProductCard({ product }: { product: Product }) {
     </motion.article>
   );
 }
+
+export const ProductCard = memo(ProductCardBase);
